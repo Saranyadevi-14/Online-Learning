@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Online Learning{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* ====== NAVBAR ====== */
+    .navbar {
+      background: linear-gradient(135deg, #1f2937, #2563eb, #06b6d4);
+      color: #f9fafb;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+    }
+    .navbar-inner {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .navbar .brand {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.03em;
+    }
+    .navbar .brand a {
+      color: #e5e7eb;
+    }
+    .navbar .brand a:hover {
+      color: #ffffff;
+    }
+
+    .navbar-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+    }
+    .nav-link {
+      position: relative;
+      color: #e5e7eb;
+      padding: 4px 6px;
+      border-radius: 999px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .nav-link:hover {
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.25);
+    }
+    .nav-link-cta {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.18);
+      border: 1px solid rgba(248, 250, 252, 0.25);
+    }
+    .nav-link-cta:hover {
+      background: rgba(15, 23, 42, 0.35);
+    }
+
+    /* ====== LAYOUT / CARDS / BUTTONS ====== */
+    .container {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .messages {
+      margin-bottom: 10px;
+    }
+    .messages li {
+      list-style: none;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .messages .success { background: #dcfce7; color: #166534; }
+    .messages .error   { background: #fee2e2; color: #b91c1c; }
+
+    @media (max-width: 640px) {
+      .navbar {
+        padding: 10px 12px;
+      }
+      .navbar-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .navbar-links {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <a href="{% url 'courses:home' %}">Learning LMS</a>
+      </div>
+      <nav class="navbar-links">
+ 
+  <a href="{% url 'courses:home' %}" class="nav-link">Courses</a>
+ 
+  {% if user.is_authenticated %}
+    <a href="{% url 'courses:student_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'courses:logout' %}" class="nav-link nav-link-cta">Logout</a>
+  {% else %}
+    <a href="{% url 'courses:login' %}" class="nav-link">Login</a>
+    <a href="{% url 'courses:register' %}" class="nav-link nav-link-cta">Register</a>
+  {% endif %}
+</nav>
+
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

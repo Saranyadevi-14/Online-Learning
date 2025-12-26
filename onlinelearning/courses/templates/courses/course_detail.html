@@ -1,0 +1,149 @@
+{% extends 'courses/base.html' %}
+{% block title %}{{ course.title }} | Learning LMS{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div style="display:flex; flex-wrap:wrap; gap:20px;">
+    {% if course.thumbnail %}
+      <div style="flex:0 0 280px;">
+        <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}"
+             style="width:100%; border-radius:12px; object-fit:cover; max-height:220px;">
+      </div>
+    {% endif %}
+    <div style="flex:1 1 260px;">
+      <h1 style="margin-bottom:8px;">{{ course.title }}</h1>
+
+      {% if avg_rating %}
+        <p style="margin-bottom:6px; color:#f59e0b;">
+          ★ {{ avg_rating|floatformat:1 }} / 5
+          <span style="color:#6b7280; font-size:13px;">
+            ({{ reviews|length }} reviews)
+          </span>
+        </p>
+      {% endif %}
+
+      <p style="color:#6b7280; margin-bottom:16px;">
+        {{ course.description }}
+      </p>
+{% if modules %}
+  <div class="card" style="margin-bottom:20px;">
+    <h2 style="font-size:18px; margin-bottom:10px;">Course Content</h2>
+    {% for m in modules %}
+      <div style="margin-bottom:10px;">
+        <strong>{{ m.order }}. {{ m.title }}</strong>
+        <ul style="list-style:none; padding-left:0; margin-top:6px;">
+          {% for v in m.videolecture_set.all %}
+  <li style="padding:12px 0; border-bottom:1px solid #e5e7eb;">
+
+    <!-- Video player -->
+    <div style="position:relative; padding-bottom:56.25%; height:0; margin-bottom:6px; background:#000; border-radius:8px;">
+      <iframe
+        src="{{ v.video_url }}"
+        style="position:absolute; top:0; left:0; width:100%; height:100%; border:0; border-radius:8px;"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <!-- Title + duration + buttons -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <span>
+        {{ v.title }}
+        <span style="font-size:12px; color:#6b7280;">({{ v.duration }})</span>
+      </span>
+
+      {% if v.id in completed_ids %}
+        <span style="font-size:12px; color:#16a34a;">Completed ✓</span>
+      {% elif is_enrolled %}
+        <a href="{% url 'courses:mark_complete' v.id %}"
+           class="btn btn-outline"
+           style="padding:4px 10px; font-size:12px;">
+          Mark complete
+        </a>
+      {% endif %}
+    </div>
+
+  </li>
+{% endfor %}
+
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+      {# -------- Enroll / Buy buttons -------- #}
+      {% if user.is_authenticated %}
+  {% if is_enrolled %}
+    <a href="{% url 'courses:student_dashboard' %}"
+       class="btn btn-outline" style="margin-right:8px;">
+      Enrolled – Go to Dashboard
+    </a>
+  {% else %}
+    {% if course.is_paid %}
+      <a href="{% url 'courses:create_order' course.id %}" class="btn btn-primary">
+        Buy for ₹{{ course.price }}
+      </a>
+    {% else %}
+      <a href="{% url 'courses:enroll' course.id %}" class="btn btn-primary">
+        Enroll Free
+      </a>
+    {% endif %}
+  {% endif %}
+{% else %}
+  <a href="{% url 'courses:login' %}" class="btn btn-primary">
+    Login to Enroll
+  </a>
+{% endif %}
+
+      {# -------- /Enroll / Buy buttons -------- #}
+    </div>
+  </div>
+</div>
+
+{% if is_enrolled %}
+<div class="card" style="margin-bottom:20px;">
+  <h2 style="font-size:18px; margin-bottom:10px;">Your Review</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div style="margin-bottom:10px;">
+      <label>Rating (1–5)</label><br>
+      <select name="rating" style="margin-top:4px; padding:6px 10px;">
+        {% for i in "12345" %}
+          <option value="{{ i }}" {% if user_review and user_review.rating == i|add:'0' %}selected{% endif %}>
+            {{ i }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Comment</label><br>
+      <textarea name="comment" rows="3"
+                style="width:100%; margin-top:4px; padding:8px 10px;">{{ user_review.comment|default:"" }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Review</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2 style="font-size:18px; margin-bottom:10px;">Student Reviews</h2>
+  {% if reviews %}
+    <ul style="list-style:none; padding-left:0;">
+      {% for r in reviews %}
+        <li style="border-bottom:1px solid #e5e7eb; padding:8px 0;">
+          <strong>{{ r.student.username }}</strong>
+          <span style="color:#f59e0b;">★ {{ r.rating }}</span><br>
+          <span style="font-size:13px; color:#6b7280;">
+            {{ r.created_at|date:"d M Y H:i" }}
+          </span>
+          {% if r.comment %}
+            <p style="margin-top:4px;">{{ r.comment }}</p>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No reviews yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

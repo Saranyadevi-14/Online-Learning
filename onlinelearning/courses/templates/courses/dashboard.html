@@ -1,0 +1,60 @@
+{% extends 'courses/base.html' %}
+{% block title %}Dashboard | Learning LMS{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom:14px;">Hi {{ user.username }},</h1>
+<p style="margin-bottom:20px; color:#6b7280;">Track your enrolled courses and progress.</p>
+
+<h2 style="font-size:18px; margin-bottom:10px;">Enrolled Courses</h2>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:24px;">
+  {% for item in items %}
+    <div class="card">
+      <h3 style="margin-bottom:6px;">{{ item.enrollment.course.title }}</h3>
+      <p style="font-size:14px; color:#6b7280; margin-bottom:10px;">
+        Enrolled on {{ item.enrollment.enrolled_date|date:"d M Y" }}
+      </p>
+      <p style="font-size:14px; margin-bottom:8px;">
+        Progress: {{ item.percent }}%
+      </p>
+      <a href="{% url 'courses:course_detail' item.enrollment.course.id %}" class="btn btn-outline">
+        Go to course
+      </a>
+    </div>
+  {% empty %}
+    <p>You have not enrolled in any course yet.</p>
+  {% endfor %}
+</div>
+
+<h2 style="font-size:18px; margin-bottom:10px;">Recommended Courses</h2>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-bottom:24px;">
+  {% for c in recommended %}
+    <div class="card">
+      <h3 style="margin-bottom:6px;">{{ c.title }}</h3>
+      <p style="font-size:14px; color:#6b7280; margin-bottom:10px;">
+        {{ c.description|truncatechars:100 }}
+      </p>
+      <a href="{% url 'courses:course_detail' c.id %}" class="btn btn-outline">View</a>
+    </div>
+  {% empty %}
+    <p>No recommendations right now.</p>
+  {% endfor %}
+</div>
+
+<h2 style="font-size:18px; margin:24px 0 10px;">Recent Payments</h2>
+<div class="card">
+  {% if payments %}
+    <ul style="list-style:none; padding-left:0; font-size:14px;">
+      {% for p in payments %}
+        <li style="padding:6px 0; border-bottom:1px solid #e5e7eb;">
+          {{ p.course.title }} - ₹{{ p.amount|floatformat:-2 }}
+          <span style="font-size:13px; color:#6b7280;">
+            ({{ p.status }}, {{ p.created_at|date:"d M Y" }})
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No payments yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'courses/base.html' %}
+{% block title %}Payment Failed{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px; margin:0 auto; text-align:center;">
+  <h2 style="margin-bottom:8px; color:#b91c1c;">Payment Failed</h2>
+  <p style="color:#6b7280; margin-bottom:16px;">
+    Something went wrong with your payment. Please try again.
+  </p>
+  <a href="{% url 'courses:dashboard' %}" class="btn btn-outline">Back to Dashboard</a>
+</div>
+{% endblock %}

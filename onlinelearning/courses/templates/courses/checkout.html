@@ -1,0 +1,61 @@
+{% extends 'courses/base.html' %}
+{% block title %}Pay for {{ course.title }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:480px; margin:0 auto; text-align:center;">
+  <h2 style="margin-bottom:8px;">Secure Payment</h2>
+  <p style="color:#6b7280; margin-bottom:16px;">
+    Course: <strong>{{ course.title }}</strong>
+  </p>
+  <p style="font-size:24px; margin-bottom:20px; color:#16a34a;">
+    ₹{{ course.price }}
+  </p>
+
+  <button id="pay-btn" class="btn btn-primary" style="width:100%;">
+    Pay with Razorpay
+  </button>
+</div>
+
+<script>
+  const options = {
+    key: "{{ razorpay_key }}",
+    amount: "{{ order.amount }}",
+    currency: "INR",
+    name: "Learning LMS",
+    description: "{{ course.title }}",
+    order_id: "{{ order.id }}",
+    handler: function (response){
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = "{{ callback_url }}";
+
+      const csrfToken = "{{ csrf_token }}";
+      const csrfInput = document.createElement("input");
+      csrfInput.type = "hidden";
+      csrfInput.name = "csrfmiddlewaretoken";
+      csrfInput.value = csrfToken;
+      form.appendChild(csrfInput);
+
+      ["razorpay_payment_id","razorpay_order_id","razorpay_signature"].forEach(function(name){
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = response[name];
+        form.appendChild(input);
+      });
+
+      document.body.appendChild(form);
+      form.submit();
+    }
+  };
+  const rzp = new Razorpay(options);
+  document.getElementById("pay-btn").onclick = function(e){
+    rzp.open();
+    e.preventDefault();
+  }
+</script>
+{% endblock %}
